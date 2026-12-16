@@ -30,11 +30,20 @@ def get_current_user(authorization: str = Header(None)):
     token = authorization.replace("Bearer ", "").strip()
     try:
         payload = decode_access_token(token)
-        return int(payload["sub"])
+        user_id = int(payload["sub"])
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expirado")
     except (jwt.InvalidTokenError, KeyError, ValueError, TypeError):
         raise HTTPException(status_code=401, detail="Token inválido")
+
+    # O token vale por horas: confere se o usuário ainda existe e está ativo.
+    with get_engine().connect() as conn:
+        row = conn.execute(
+            text("SELECT is_active FROM eta.app_user WHERE id=:id"), {"id": user_id}
+        ).fetchone()
+    if not row or row._mapping["is_active"] is False:
+        raise HTTPException(status_code=401, detail="Token inválido")
+    return user_id
 
 def get_current_admin(user_id: int = Depends(get_current_user)):
     """

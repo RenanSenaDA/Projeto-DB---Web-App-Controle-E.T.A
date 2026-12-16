@@ -1,5 +1,5 @@
 import { createDashboardService } from "@/services/dashboard";
-import { defaultHttpClient } from "@/services/http";
+import { createServerHttpClient } from "@/services/server-http";
 import SettingsClient from "./settings-client";
 export const dynamic = "force-dynamic";
 /**
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
  * Busca dados iniciais para exibir os limites atuais das KPIs.
  */
 export default async function SettingsPage() {
-  const svc = createDashboardService(defaultHttpClient);
+  const svc = createDashboardService(await createServerHttpClient());
   let initialData = null;
 
   try {

@@ -5,8 +5,8 @@ services:
       dockerfile: Dockerfile
     env_file:
       - ../streamlit/.env
-    ports:
-      - "8000:8000"
+    # Publicada apenas pelo Caddy (HTTPS na porta 8000).
+    networks: [web, frontnet]
     restart: unless-stopped
     healthcheck:
       # Healthcheck sem curl/wget, usando Python (já existe no container)
@@ -31,22 +31,28 @@ services:
     build:
       context: ../frontend
       dockerfile: Dockerfile
-    env_file:
-      - ../streamlit/.env
+    # Sem env_file de propósito: o frontend não usa nenhum segredo.
     environment:
-      # SSR dentro do Docker
+      - API_INTERNAL_URL=http://api:8000
       - INTERNAL_API_URL=http://api:8000
-      # Browser fora do Docker
-      - NEXT_PUBLIC_API_URL=http://100.51.167.172:8000
-      # proteção básica
       - NODE_OPTIONS=--max-old-space-size=512
     depends_on:
       api:
         condition: service_healthy
-    ports:
-      - "3000:3000"
-    # Em 24/7, prefira ALWAYS para recuperar de travamentos/interrupções do runtime
     restart: always
+    # Isolamento: rede sem saída para a internet e container somente leitura.
+    networks: [frontnet]
+    user: "node"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: "1.0"
+    mem_limit: 1g
+    pids_limit: 50
     healthcheck:
       # Healthcheck do Next sem curl/wget (Node já existe no container)
       test:
@@ -76,8 +82,36 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+    networks: [web]
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "5"
+
+  caddy:
+    image: caddy:2
+    restart: always
+    networks: [web, frontnet]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8000:8000"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+networks:
+  web: {}
+  frontnet:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
