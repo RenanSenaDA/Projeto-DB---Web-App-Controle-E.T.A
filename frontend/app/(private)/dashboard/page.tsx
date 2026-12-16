@@ -1,5 +1,5 @@
 import { createDashboardService } from "@/services/dashboard";
-import { defaultHttpClient } from "@/services/http";
+import { createServerHttpClient } from "@/services/server-http";
 import DashboardClient from "./dashboard-client";
 export const dynamic = "force-dynamic";
 /**
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
  * Se o fetch falhar, a página carrega mesmo assim e o cliente tenta buscar novamente.
  */
 export default async function DashboardPage() {
-  const svc = createDashboardService(defaultHttpClient);
+  const svc = createDashboardService(await createServerHttpClient());
   let initialData = null;
 
   try {

@@ -1,9 +1,10 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from routers import auth, dashboard, reports, measurements, limits, alarms, sensors
 from core.config import settings
+from deps import get_current_user
 from database.connection import get_engine
 
 app = FastAPI(title="Aqualink API", version="0.2.0")
@@ -21,13 +22,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Rotas de /auth são as únicas com endpoints públicos (login e convite).
+# Todas as demais exigem um usuário autenticado, inclusive as de leitura.
+_auth = [Depends(get_current_user)]
+
 app.include_router(auth.router, prefix="/auth", tags=["Auth"])
-app.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
-app.include_router(reports.router, prefix="/reports", tags=["Reports"])
-app.include_router(measurements.router, tags=["Sensors & Data"])
-app.include_router(limits.router, tags=["Limits"])
-app.include_router(alarms.router, tags=["Alarms"])
-app.include_router(sensors.router, tags=["Sensors"])
+app.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"], dependencies=_auth)
+app.include_router(reports.router, prefix="/reports", tags=["Reports"], dependencies=_auth)
+app.include_router(measurements.router, tags=["Sensors & Data"], dependencies=_auth)
+app.include_router(limits.router, tags=["Limits"], dependencies=_auth)
+app.include_router(alarms.router, tags=["Alarms"], dependencies=_auth)
+app.include_router(sensors.router, tags=["Sensors"], dependencies=_auth)
 
 @app.get("/")
 def root():

@@ -1,5 +1,5 @@
 import { createDashboardService } from "@/services/dashboard";
-import { defaultHttpClient } from "@/services/http";
+import { createServerHttpClient } from "@/services/server-http";
 import ReportsClient from "./reports-client";
 export const dynamic = "force-dynamic";
 /**
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
  * Busca dados iniciais para popular o seletor de KPIs.
  */
 export default async function ReportsPage() {
-  const svc = createDashboardService(defaultHttpClient);
+  const svc = createDashboardService(await createServerHttpClient());
   let initialData = null;
 
   try {

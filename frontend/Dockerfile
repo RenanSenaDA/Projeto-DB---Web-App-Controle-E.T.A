@@ -1,5 +1,5 @@
 # ---------- deps ----------
-FROM node:20.11.1-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
 
 # Copia manifests de dependências
@@ -10,7 +10,7 @@ RUN npm ci --ignore-scripts
 
 
 # ---------- build ----------
-FROM node:20.11.1-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 
 # Reaproveita node_modules do estágio deps
@@ -26,7 +26,7 @@ RUN npm run build
 
 
 # ---------- runner ----------
-FROM node:20.11.1-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 

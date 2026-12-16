@@ -1,5 +1,5 @@
 import { createDashboardService } from "@/services/dashboard";
-import { defaultHttpClient } from "@/services/http";
+import { createServerHttpClient } from "@/services/server-http";
 import TimeSeriesClient from "./time-series-client";
 export const dynamic = "force-dynamic";
 /**
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
  * Realiza o fetch inicial dos dados estruturais (estações/KPIs) no servidor.
  */
 export default async function TimeSeriesPage() {
-  const svc = createDashboardService(defaultHttpClient);
+  const svc = createDashboardService(await createServerHttpClient());
   let initialData = null;
 
   try {

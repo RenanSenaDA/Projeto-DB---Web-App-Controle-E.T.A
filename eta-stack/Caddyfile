@@ -1,0 +1,6 @@
+mt.aqualinkeq.com {
+    reverse_proxy frontend:3000
+}
+mt.aqualinkeq.com:8000 {
+    reverse_proxy api:8000
+}

@@ -22,7 +22,7 @@ export function createDashboardService(client: HttpClient): DashboardService {
      * Cache configurado como 'no-store' para garantir dados em tempo real.
      */
     async getDashboard() {
-      const res = await client.fetch(`${getApiBase()}/dashboard`, { cache: "no-store" })
+      const res = await client.fetch(`${getApiBase()}/dashboard/`, { cache: "no-store" })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return (await res.json()) as ApiResponse
     },
